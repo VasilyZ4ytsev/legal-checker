@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Главная страница - Система юридической оценки{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="card-title">Юридический анализ сайта</h1>
+                <p class="card-subtitle">Проверьте соответствие вашего сайта требованиям законодательства РФ</p>
+            </div>
+            <div class="card-body">
+                <p class="lead">
+                    Эта система поможет вам проанализировать ваш сайт на соответствие российскому законодательству.
+                </p>
+                
+                <!-- Информация о режимах -->
+                <div class="mt-4">
+                    <h3>Режимы работы системы</h3>
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-user-tie fa-3x text-primary mb-3"></i>
+                                    <h5 class="card-title">Режим менеджера</h5>
+                                    <p class="card-text">
+                                        Менеджер заранее указывает URL сайта. 
+                                        Клиент сразу видит результат анализа.
+                                    </p>
+                                    <a href="/" class="btn btn-primary">
+                                        <i class="fas fa-sign-in-alt me-2"></i>Перейти к менеджеру
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-info">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-users fa-3x text-info mb-3"></i>
+                                    <h5 class="card-title">Режим клиента</h5>
+                                    <p class="card-text">
+                                        Клиент сам вводит URL своего сайта. 
+                                        Анализ запускается после ввода.
+                                    </p>
+                                    <a href="/" class="btn btn-info">
+                                        <i class="fas fa-sign-in-alt me-2"></i>Перейти к менеджеру
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Быстрая генерация ссылки -->
+                <div class="mt-4">
+                    <h3>Быстрая генерация ссылки</h3>
+                    <form id="createLinkForm">
+                        <div class="mb-3">
+                            <label for="url" class="form-label">URL сайта для анализа (опционально)</label>
+                            <input type="url" class="form-control" id="url" name="url" 
+                                   placeholder="https://example.com">
+                            <div class="form-text">
+                                Оставьте пустым для режима "client_input" или укажите для режима "manager"
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="mode" class="form-label">Режим анализа</label>
+                            <select class="form-select" id="mode" name="mode" required>
+                                <option value="client_input">Клиент вводит URL</option>
+                                <option value="manager">Менеджер анализирует</option>
+                            </select>
+                            <div class="form-text">Выберите режим работы</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-link me-2"></i>Создать ссылку
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Результат создания ссылки -->
+                <div id="linkResult" class="mt-4" style="display: none;">
+                    <div class="alert alert-success">
+                        <h4>Ссылка создана!</h4>
+                        <p>Используйте эту ссылку для анализа сайта:</p>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="generatedLink" readonly>
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyLink()">
+                                <i class="fas fa-copy"></i> Копировать
+                            </button>
+                        </div>
+                        <div class="mt-2">
+                            <a href="#" id="openLink" class="btn btn-success" target="_blank">
+                                <i class="fas fa-external-link-alt"></i> Открыть ссылку
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Информация о системе -->
+                <div class="mt-4">
+                    <h3>О системе</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Возможности</h5>
+                            <ul>
+                                <li>Анализ соответствия ФЗ-152 "О персональных данных"</li>
+                                <li>Проверка ФЗ-38 "О рекламе"</li>
+                                <li>Контроль ФЗ-149 "Об информации"</li>
+                                <li>Детальные рекомендации по устранению нарушений</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Как это работает</h5>
+                            <ol>
+                                <li>Создайте ссылку для анализа</li>
+                                <li>Отправьте ссылку клиенту</li>
+                                <li>Клиент вводит URL своего сайта</li>
+                                <li>Получает детальный анализ через AI</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('createLinkForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const url = document.getElementById('url').value;
+    const mode = document.getElementById('mode').value;
+    
+    // Показываем индикатор загрузки
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Создание...';
+    submitBtn.disabled = true;
+    
+    try {
+        const response = await fetch('/api/generate-link-public', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ 
+                url: url || null, 
+                mode: mode,
+                ttl_hours: 24
+            })
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            const linkUrl = `${window.location.origin}/leadcheck/${result.uuid}`;
+            
+            document.getElementById('generatedLink').value = linkUrl;
+            document.getElementById('openLink').href = linkUrl;
+            document.getElementById('linkResult').style.display = 'block';
+            
+            // Прокручиваем к результату
+            document.getElementById('linkResult').scrollIntoView({ behavior: 'smooth' });
+            
+            // Показываем успешное сообщение
+            showAlert('Ссылка успешно создана!', 'success');
+        } else {
+            const errorData = await response.json();
+            showAlert(`Ошибка создания ссылки: ${errorData.detail || 'Неизвестная ошибка'}`, 'danger');
+        }
+    } catch (error) {
+        console.error('Ошибка:', error);
+        showAlert('Ошибка создания ссылки: ' + error.message, 'danger');
+    } finally {
+        // Восстанавливаем кнопку
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
+});
+
+async function copyLink() {
+    const linkInput = document.getElementById('generatedLink');
+    
+    try {
+        // Используем современный Clipboard API
+        await navigator.clipboard.writeText(linkInput.value);
+        showAlert('Ссылка скопирована в буфер обмена!', 'success');
+    } catch (err) {
+        // Fallback для старых браузеров
+        linkInput.select();
+        document.execCommand('copy');
+        showAlert('Ссылка скопирована в буфер обмена!', 'success');
+    }
+}
+
+function showAlert(message, type = 'info') {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Автоматическое скрытие через 5 секунд
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %} 

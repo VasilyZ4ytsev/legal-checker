@@ -1,0 +1,8 @@
+.env
+venv/
+__pycache__/
+*.pyc
+*.log
+legal_checker.db
+vector/chroma_db/
+.DS_Store

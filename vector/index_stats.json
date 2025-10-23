@@ -1,0 +1,9 @@
+{
+  "created_at": "2025-08-07T12:55:13.028293",
+  "total_laws": 7,
+  "total_documents": 798,
+  "total_articles": 268,
+  "total_chunks": 530,
+  "vector_db_path": "vector\\chroma_db",
+  "collection_name": "legal_documents"
+}

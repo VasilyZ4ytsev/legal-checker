@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}Анализ сайта - Система юридической оценки{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <!-- Основная карточка с результатами -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h1 class="h3 mb-0">Результаты юридического анализа</h1>
+            </div>
+            <div class="card-body">
+                <!-- Информация о сайте -->
+                <div class="mb-4">
+                    <h5 class="text-muted mb-3">Информация об анализе</h5>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-globe me-2"></i>
+                        <span>Анализируемый сайт: <a href="{{ url }}" target="_blank" class="text-primary">{{ url }}</a></span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-fingerprint me-2"></i>
+                        <span class="text-muted">ID анализа: {{ uuid }}</span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <!-- Статус анализа -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                <h5 class="mb-0">Статус анализа</h5>
+                            </div>
+                            <div class="alert {{ 'alert-success' if analysis.status == 'completed' else 'alert-info' }} d-flex align-items-center">
+                                <i class="fas {{ 'fa-check' if analysis.status == 'completed' else 'fa-spinner fa-spin' }} me-2"></i>
+                                <span>{{ analysis.status_message }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Краткое описание -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-info-circle text-info me-2"></i>
+                                <h5 class="mb-0">Краткое описание</h5>
+                            </div>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    {{ analysis.summary | safe }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Найденные нарушения -->
+                        {% if analysis.violations %}
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                <h5 class="mb-0">Найденные нарушения</h5>
+                            </div>
+                            <div class="list-group">
+                                {% for violation in analysis.violations %}
+                                <div class="list-group-item list-group-item-warning">
+                                    <div class="d-flex w-100 justify-content-between mb-2">
+                                        <h6 class="mb-0">{{ violation.title }}</h6>
+                                        <span class="badge bg-warning text-dark">{{ violation.severity }}</span>
+                                    </div>
+                                    <p class="mb-1">{{ violation.description }}</p>
+                                    <small class="text-muted">Статья закона: {{ violation.law_reference }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Рекомендации -->
+                        {% if analysis.recommendations %}
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-lightbulb text-primary me-2"></i>
+                                <h5 class="mb-0">Рекомендации по устранению</h5>
+                            </div>
+                            <div class="list-group">
+                                {% for recommendation in analysis.recommendations %}
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-2">{{ recommendation.title }}</h6>
+                                        <span class="badge bg-primary">{{ recommendation.priority }}</span>
+                                    </div>
+                                    <p class="mb-1">{{ recommendation.description }}</p>
+                                    {% if recommendation.example %}
+                                    <div class="bg-light p-2 mt-2 rounded">
+                                        <small class="text-muted">Пример: {{ recommendation.example }}</small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Источники -->
+                        {% if analysis.sources %}
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-book text-secondary me-2"></i>
+                                <h5 class="mb-0">Использованные источники</h5>
+                            </div>
+                            <div class="list-group">
+                                {% for source in analysis.sources %}
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">{{ source.title }}</h6>
+                                        <small class="text-muted">{{ source.date }}</small>
+                                    </div>
+                                    <p class="mb-1">{{ source.description }}</p>
+                                    <small class="text-muted">Статьи: {{ source.articles }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <!-- Общая оценка -->
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Общая оценка соответствия</h5>
+                            </div>
+                            <div class="card-body text-center">
+                                <div class="display-4 mb-2 {{ 'text-success' if analysis.compliance_score >= 80 else 'text-warning' if analysis.compliance_score >= 60 else 'text-danger' }}">
+                                    {{ analysis.compliance_score }}%
+                                </div>
+                                <p class="text-muted mb-3">Соответствие законодательству</p>
+                                <div class="progress mb-3" style="height: 10px;">
+                                    <div class="progress-bar {{ 'bg-success' if analysis.compliance_score >= 80 else 'bg-warning' if analysis.compliance_score >= 60 else 'bg-danger' }}" 
+                                         role="progressbar" 
+                                         style="width: {{ analysis.compliance_score }}%" 
+                                         aria-valuenow="{{ analysis.compliance_score }}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between text-muted small">
+                                    <span>Критично</span>
+                                    <span>Хорошо</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Контактная форма -->
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Получить полный отчет</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted mb-4">
+                                    Оставьте контактные данные, и наш специалист предоставит:
+                                </p>
+                                <ul class="list-unstyled mb-4">
+                                    <li><i class="fas fa-check text-success me-2"></i>Подробный анализ нарушений</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Пошаговый план устранения</li>
+                                    <li><i class="fas fa-check text-success me-2"></i>Консультацию эксперта</li>
+                                </ul>
+                                <form id="leadForm" action="/lead/{{ uuid }}" method="POST">
+                                    <div class="mb-3">
+                                        <label for="contact" class="form-label">Телефон или Telegram</label>
+                                        <input type="text" class="form-control" id="contact" name="contact" required>
+                                    </div>
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="consent" name="consent" required>
+                                        <label class="form-check-label" for="consent">
+                                            Согласен с <a href="#" class="text-primary">политикой обработки данных</a>
+                                        </label>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        Получить полный отчет
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<!-- Custom Styles -->
+<style>
+.card {
+    border: none;
+    border-radius: 10px;
+}
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+}
+.progress {
+    border-radius: 10px;
+}
+.list-group-item {
+    border-left: none;
+    border-right: none;
+}
+.list-group-item:first-child {
+    border-top: none;
+}
+.list-group-item:last-child {
+    border-bottom: none;
+}
+</style>
+
+<!-- Custom Scripts -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('leadForm');
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(form);
+        const data = {
+            contact: formData.get('contact'),
+            consent: formData.get('consent') === 'on'
+        };
+        
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (response.ok) {
+                form.innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Спасибо! Мы свяжемся с вами в течение дня.
+                    </div>
+                `;
+            } else {
+                throw new Error('Ошибка отправки формы');
+            }
+        } catch (error) {
+            form.innerHTML += `
+                <div class="alert alert-danger mt-3">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Произошла ошибка. Пожалуйста, попробуйте позже.
+                </div>
+            `;
+        }
+    });
+});
+</script>
+
+{% endblock %} 
